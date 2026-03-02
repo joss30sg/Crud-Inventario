@@ -21,10 +21,8 @@ bin/
 obj/
 dist/
 build/
-backend/bin/
-backend/obj/
-backend/.vs/
-backend/Properties/launchSettings.json
+.vs/
+.vscode/
 
 # NuGet
 *.nupkg
@@ -39,7 +37,7 @@ project.lock.json
 project.fragment.lock.json
 artifacts/
 
-# Database
+# Database (excluir solo archivos de BD, no el código)
 *.db
 *.sqlite
 *.sqlite3
@@ -47,7 +45,6 @@ artifacts/
 *.ldf
 *.mdf.bak
 LocalDB/
-Data/
 *.db-shm
 *.db-wal
 
