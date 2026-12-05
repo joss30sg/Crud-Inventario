@@ -183,11 +183,22 @@ http://localhost:5000
 
 ### Credenciales de Prueba
 
-| Rol | Usuario | Contraseña |
+El repositorio **no guarda contraseñas**. Cada usuario de demostración toma su contraseña de configuración; si no la defines, la aplicación genera una aleatoria al arrancar y la muestra **una vez** en el log.
+
+| Rol | Usuario | Configuración de la contraseña |
 |-----|---------|-----------|
-| **Administrador** | `admin@empresa.com` | `***REMOVED***` |
-| **Gerente** | `manager@empresa.com` | `Manager@123456` |
-| **Usuario** | `user@empresa.com` | `User@123456` |
+| **Administrador** | `admin@empresa.com` | `DemoUsers:Admin` |
+| **Gerente** | `manager@empresa.com` | `DemoUsers:Manager` |
+| **Usuario** | `user@empresa.com` | `DemoUsers:User` |
+
+Para fijar tus propias contraseñas en desarrollo, usa *user-secrets* (se guardan fuera del repositorio):
+
+```bash
+cd InventarioMVC.Presentation
+dotnet user-secrets set "DemoUsers:Admin" "<tu-contraseña-admin>"
+dotnet user-secrets set "DemoUsers:Manager" "<tu-contraseña-gerente>"
+dotnet user-secrets set "DemoUsers:User" "<tu-contraseña-usuario>"
+```
 
 ## 📊 Operaciones Disponibles
 

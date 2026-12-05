@@ -51,9 +51,13 @@ builder.Services
     .AddRazorRuntimeCompilation();
 
 builder.Services.AddLogging();
+builder.Services.AddSingleton<InventarioMVC.Presentation.Services.DemoUserStore>();
 
 // ========== Compilar aplicación ==========
 var app = builder.Build();
+
+// Carga los usuarios de demostración al arrancar (muestra en el log las contraseñas generadas)
+app.Services.GetRequiredService<InventarioMVC.Presentation.Services.DemoUserStore>();
 
 // ========== Aplicar Migraciones Automáticamente ==========
 using (var scope = app.Services.CreateScope())

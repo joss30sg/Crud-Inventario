@@ -48,7 +48,7 @@ Write-Host "3. Probando autenticacion con 'admin'..." -ForegroundColor Yellow
 
 $loginData = @{
     username = "admin"
-    password = "Admin@123"
+    password = $(if ($env:ADMIN_PASSWORD) { $env:ADMIN_PASSWORD } else { Read-Host "Contraseña de admin" })
 } | ConvertTo-Json
 
 $token = $null
@@ -127,7 +127,7 @@ Write-Host "  - API:         http://localhost:5000/api"
 Write-Host "  - Swagger:     http://localhost:5000/index.html"
 Write-Host ""
 Write-Host "Usuarios de prueba:"
-Write-Host "  - admin / Admin@123 (rol Admin - puede aprobar/rechazar)"
+Write-Host "  - admin / contraseña configurada o la generada en el log (rol Admin - puede aprobar/rechazar)"
 Write-Host "  - juan / Password@123 (rol User - puede crear pedidos)"
 Write-Host ""
 Write-Host "Funcionalidades a probar:"

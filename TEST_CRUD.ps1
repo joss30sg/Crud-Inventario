@@ -14,7 +14,7 @@ try {
     Write-Host "---"
     $loginData = @{
         email    = "admin@empresa.com"
-        password = "***REMOVED***"
+        password = $(if ($env:ADMIN_PASSWORD) { $env:ADMIN_PASSWORD } else { Read-Host "Contraseña de admin@empresa.com (DemoUsers:Admin o la del log)" })
     }
     
     $loginResponse = Invoke-WebRequest -Uri "$baseUrl/Auth/Login" `

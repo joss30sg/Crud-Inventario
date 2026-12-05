@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using InventarioMVC.Presentation.Services;
 
 namespace InventarioMVC.Presentation.Controllers
 {
@@ -10,14 +11,17 @@ namespace InventarioMVC.Presentation.Controllers
     public class AuthController : Controller
     {
         private readonly ILogger<AuthController> _logger;
+        private readonly DemoUserStore _users;
 
         /// <summary>
         /// Constructor del controlador de autenticación.
         /// </summary>
         /// <param name="logger">Servicio de logging para registrar eventos de autenticación.</param>
-        public AuthController(ILogger<AuthController> logger)
+        /// <param name="users">Usuarios de demostración con contraseñas definidas por configuración.</param>
+        public AuthController(ILogger<AuthController> logger, DemoUserStore users)
         {
             _logger = logger;
+            _users = users;
         }
 
         /// <summary>
@@ -92,32 +96,13 @@ namespace InventarioMVC.Presentation.Controllers
             return View();
         }
 
-        private bool ValidarCredenciales(string email, string password)
-        {
-            var usuarios = new Dictionary<string, string>
-            {
-                { "admin@empresa.com", "***REMOVED***" },
-                { "manager@empresa.com", "Manager@123456" },
-                { "user@empresa.com", "User@123456" }
-            };
-
-            return usuarios.ContainsKey(email) && usuarios[email] == password;
-        }
+        private bool ValidarCredenciales(string email, string password) => _users.ValidateCredentials(email, password);
 
         private string ObtenerNombreUsuario(string email)
         {
             return email.Split('@')[0].ToUpper();
         }
 
-        private string ObtenerRol(string email)
-        {
-            return email switch
-            {
-                "admin@empresa.com" => "Admin",
-                "manager@empresa.com" => "Gerente",
-                "user@empresa.com" => "Usuario",
-                _ => "Usuario"
-            };
-        }
+        private string ObtenerRol(string email) => _users.GetRole(email);
     }
 }
