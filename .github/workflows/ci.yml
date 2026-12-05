@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Compilar y probar (.NET 8)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restaurar
+        run: dotnet restore "Crud de Inventarios con ASP.NET MVC.sln"
+
+      - name: Compilar
+        run: dotnet build "Crud de Inventarios con ASP.NET MVC.sln" --configuration Release --no-restore
+
+      - name: Pruebas
+        run: dotnet test "Crud de Inventarios con ASP.NET MVC.sln" --configuration Release --no-build --verbosity normal
