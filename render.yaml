@@ -1,0 +1,22 @@
+# Blueprint de Render: despliega la aplicación MVC con Docker.
+# Los valores marcados con sync: false se piden al crear el Blueprint; no se guardan en el repositorio.
+services:
+  - type: web
+    name: crud-inventario-mvc
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /Auth/Login
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Demo sin SQL Server: los procedimientos almacenados se reemplazan por consultas equivalentes
+      # y los datos vuelven al estado inicial en cada reinicio
+      - key: Database__Provider
+        value: InMemory
+      - key: DemoUsers__Admin
+        sync: false
+      - key: DemoUsers__Manager
+        sync: false
+      - key: DemoUsers__User
+        sync: false

@@ -1,5 +1,6 @@
 using InventarioMVC.Domain.Interfaces;
 using InventarioMVC.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 
@@ -27,7 +28,10 @@ namespace InventarioMVC.Infrastructure.Data
         {
             get
             {
-                _movInventarioRepository ??= new MovInventarioRepository(_context, _logger);
+                // Con SQL Server se usan los procedimientos almacenados; en el modo demo (memoria), consultas LINQ equivalentes
+                _movInventarioRepository ??= _context.Database.IsSqlServer()
+                    ? new MovInventarioRepository(_context, _logger)
+                    : new EfMovInventarioRepository(_context, _logger);
                 return _movInventarioRepository;
             }
         }

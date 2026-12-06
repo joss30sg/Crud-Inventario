@@ -3,15 +3,27 @@ using FluentValidation.AspNetCore;
 using InventarioMVC.Application.Extensions;
 using InventarioMVC.Infrastructure.Extensions;
 using InventarioMVC.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Plataformas como Render indican el puerto en la variable PORT
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://+:{port}");
+}
+
 // ========== Configuración de Logging con Serilog ==========
-Log.Logger = new LoggerConfiguration()
+// En contenedores los logs se leen de la consola; el archivo solo se usa en desarrollo
+var loggerConfiguration = new LoggerConfiguration()
     .MinimumLevel.Information()
-    .WriteTo.Console()
-    .WriteTo.File("logs/inventario-.txt", rollingInterval: RollingInterval.Day)
-    .CreateLogger();
+    .WriteTo.Console();
+if (builder.Environment.IsDevelopment())
+{
+    loggerConfiguration.WriteTo.File("logs/inventario-.txt", rollingInterval: RollingInterval.Day);
+}
+Log.Logger = loggerConfiguration.CreateLogger();
 
 builder.Host.UseSerilog();
 
@@ -67,6 +79,11 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<InventarioDbContext>();
         context.Database.EnsureCreated();
+        if (!context.Database.IsSqlServer())
+        {
+            DemoDataSeeder.Seed(context);
+            Log.Warning("[DEMO] Base de datos en memoria con movimientos de ejemplo: los cambios se pierden al reiniciar");
+        }
         Log.Information("Base de datos verificada/inicializada exitosamente");
     }
     catch (Exception ex)

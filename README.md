@@ -200,6 +200,22 @@ dotnet user-secrets set "DemoUsers:Manager" "<tu-contraseña-gerente>"
 dotnet user-secrets set "DemoUsers:User" "<tu-contraseña-usuario>"
 ```
 
+## ☁️ Despliegue en Render (modo demo)
+
+El archivo [`render.yaml`](render.yaml) despliega la aplicación con Docker ([`Dockerfile`](Dockerfile)).
+
+1. En Render elige **New → Blueprint** y selecciona este repositorio.
+2. Define las contraseñas de los usuarios de demostración (no se guardan en el repositorio):
+   `DemoUsers__Admin`, `DemoUsers__Manager` y `DemoUsers__User`
+   (usuarios `admin@empresa.com`, `manager@empresa.com` y `user@empresa.com`).
+
+**Cómo funciona la demo:** Render no ofrece SQL Server, así que con `Database__Provider=InMemory` la aplicación usa una
+base en memoria con 15 movimientos de ejemplo. Los procedimientos almacenados se reemplazan por consultas LINQ
+equivalentes (`EfMovInventarioRepository`); con SQL Server se siguen usando los procedimientos
+(`MovInventarioRepository`). Los datos vuelven al estado inicial en cada reinicio.
+
+---
+
 ## 📊 Operaciones Disponibles
 
 ### 1️⃣ Consultar (READ)
