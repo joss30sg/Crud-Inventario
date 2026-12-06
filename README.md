@@ -200,14 +200,6 @@ dotnet user-secrets set "DemoUsers:Manager" "<tu-contraseña-gerente>"
 dotnet user-secrets set "DemoUsers:User" "<tu-contraseña-usuario>"
 ```
 
-## ⚡ Probar en 2 minutos (sin contraseñas)
-
-En desarrollo (`dotnet run`) y en la demo pública, la pantalla de login muestra el botón
-**"Entrar como invitado (demo)"**: entra directamente al inventario con el usuario de prueba `user@empresa.com`.
-En un despliegue normal el botón no aparece.
-
----
-
 ## ☁️ Despliegue en Render (modo demo)
 
 El archivo [`render.yaml`](render.yaml) despliega la aplicación con Docker ([`Dockerfile`](Dockerfile)).
