@@ -14,6 +14,9 @@ services:
       # y los datos vuelven al estado inicial en cada reinicio
       - key: Database__Provider
         value: InMemory
+      # Botón "Entrar como invitado" en el login: acceso sin contraseña con el usuario de prueba
+      - key: Demo__EnableGuestLogin
+        value: "true"
       - key: DemoUsers__Admin
         sync: false
       - key: DemoUsers__Manager

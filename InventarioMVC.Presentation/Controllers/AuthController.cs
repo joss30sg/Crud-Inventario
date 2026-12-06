@@ -10,6 +10,8 @@ namespace InventarioMVC.Presentation.Controllers
     /// </summary>
     public class AuthController : Controller
     {
+        private const string GuestEmail = "user@empresa.com";
+
         private readonly ILogger<AuthController> _logger;
         private readonly DemoUserStore _users;
 
@@ -24,6 +26,12 @@ namespace InventarioMVC.Presentation.Controllers
             _users = users;
         }
 
+        // El acceso de invitado facilita evaluar el proyecto: existe en desarrollo y en la demo pública
+        // (Demo__EnableGuestLogin=true), nunca en un despliegue normal.
+        private bool GuestLoginEnabled =>
+            HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment() ||
+            HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetValue<bool>("Demo:EnableGuestLogin");
+
         /// <summary>
         /// Obtiene la página de login. Si el usuario ya está autenticado, lo redirige al inventario.
         /// </summary>
@@ -35,6 +43,8 @@ namespace InventarioMVC.Presentation.Controllers
             {
                 return RedirectToAction("Index", "MovInventario");
             }
+
+            ViewBag.GuestLoginEnabled = GuestLoginEnabled;
             return View();
         }
 
@@ -49,30 +59,51 @@ namespace InventarioMVC.Presentation.Controllers
         {
             if (ValidarCredenciales(email, password))
             {
-                var claims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.Email, email),
-                    new Claim(ClaimTypes.NameIdentifier, email),
-                    new Claim("NombreUsuario", ObtenerNombreUsuario(email)),
-                    new Claim(ClaimTypes.Role, ObtenerRol(email))
-                };
-
-                var claimsIdentity = new ClaimsIdentity(claims, "CookieAuth");
-                var authProperties = new AuthenticationProperties
-                {
-                    IsPersistent = true,
-                    ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8)
-                };
-
-                await HttpContext.SignInAsync("CookieAuth", new ClaimsPrincipal(claimsIdentity), authProperties);
-
+                await IniciarSesionAsync(email);
                 _logger.LogInformation($"Usuario {email} inició sesión correctamente");
                 return RedirectToAction("Index", "MovInventario");
             }
 
             _logger.LogWarning($"Intento de login fallido para usuario {email}");
             ViewBag.Error = "Email o contraseña incorrectos";
+            ViewBag.GuestLoginEnabled = GuestLoginEnabled;
             return View();
+        }
+
+        /// <summary>
+        /// Inicia sesión como el usuario de prueba sin contraseña (solo en desarrollo o en la demo pública).
+        /// </summary>
+        /// <returns>Redirección al inventario, o 404 si el acceso de invitado no está habilitado.</returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> GuestLogin()
+        {
+            if (!GuestLoginEnabled)
+            {
+                return NotFound();
+            }
+
+            await IniciarSesionAsync(GuestEmail);
+            _logger.LogInformation("Ingreso como invitado ({Email})", GuestEmail);
+            return RedirectToAction("Index", "MovInventario");
+        }
+
+        private Task IniciarSesionAsync(string email)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Email, email),
+                new Claim(ClaimTypes.NameIdentifier, email),
+                new Claim("NombreUsuario", ObtenerNombreUsuario(email)),
+                new Claim(ClaimTypes.Role, ObtenerRol(email))
+            };
+            var claimsIdentity = new ClaimsIdentity(claims, "CookieAuth");
+            var authProperties = new AuthenticationProperties
+            {
+                IsPersistent = true,
+                ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8)
+            };
+            return HttpContext.SignInAsync("CookieAuth", new ClaimsPrincipal(claimsIdentity), authProperties);
         }
 
         /// <summary>
