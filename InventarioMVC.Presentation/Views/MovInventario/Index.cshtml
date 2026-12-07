@@ -136,160 +136,10 @@
     </div>
 </div>
 
-<!-- Lista de Movimientos -->
-@if (Model.Items.Any())
-{
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-light border-bottom py-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <h6 class="card-title mb-0 fw-bold">
-                    <i class="fas fa-list text-primary"></i> Listado de Movimientos
-                </h6>
-                <span class="badge bg-primary rounded-pill fs-6">@Model.TotalItems registros</span>
-            </div>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light fw-bold border-bottom">
-                    <tr>
-                        <th width="10%"><i class="fas fa-file"></i> Documento</th>
-                        <th width="12%"><i class="fas fa-cube"></i> Producto</th>
-                        <th width="12%" class="text-center"><i class="fas fa-arrows-alt-h"></i> Tipo</th>
-                        <th width="11%"><i class="fas fa-warehouse"></i> Almacén</th>
-                        <th width="10%" class="text-end"><i class="fas fa-weight"></i> Cantidad</th>
-                        <th width="12%"><i class="fas fa-calendar"></i> Fecha</th>
-                        <th width="33%" class="text-center"><i class="fas fa-cogs"></i> Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model.Items)
-                    {
-                        <tr class="align-middle">
-                            <td>
-                                <span class="badge bg-primary-light fw-bold">
-                                    @item.NroDocumento
-                                </span>
-                            </td>
-                            <td>
-                                <code>@item.CodItem2</code>
-                            </td>
-                            <td class="text-center">
-                                @{
-                                    var tipoClass = item.TipoMovimiento == "EN" ? "success" :
-                                                   item.TipoMovimiento == "SA" ? "danger" : "warning";
-                                    var tipoIcon = item.TipoMovimiento == "EN" ? "arrow-down" :
-                                                  item.TipoMovimiento == "SA" ? "arrow-up" : "exchange-alt";
-                                    var tipoText = item.TipoMovimiento == "EN" ? "Entrada" :
-                                                  item.TipoMovimiento == "SA" ? "Salida" : "Traslado";
-                                }
-                                <span class="badge bg-@tipoClass">
-                                    <i class="fas fa-@tipoIcon"></i> @tipoText
-                                </span>
-                            </td>
-                            <td>
-                                <small class="text-muted">@item.AlmacenVenta</small>
-                            </td>
-                            <td class="text-end">
-                                <strong>@item.Cantidad.ToString("F0")</strong>
-                            </td>
-                            <td>
-                                <small>@item.FechaMovimiento.ToString("dd/MMM/yyyy").ToLower().Replace(".", "")</small>
-                            </td>
-                            <td class="text-center">
-                                <div class="d-flex gap-2 justify-content-center flex-wrap">
-                                    <a href="@Url.Action("Details", new { item.CodCia, item.CompaniaVenta3, item.AlmacenVenta, item.TipoMovimiento, item.TipoDocumento, item.NroDocumento, item.CodItem2 })" 
-                                       class="btn btn-sm btn-outline-info" 
-                                       title="Ver detalles">
-                                        <i class="fas fa-eye"></i> Ver
-                                    </a>
-                                    <a href="@Url.Action("Edit", new { item.CodCia, item.CompaniaVenta3, item.AlmacenVenta, item.TipoMovimiento, item.TipoDocumento, item.NroDocumento, item.CodItem2 })" 
-                                       class="btn btn-sm btn-outline-warning" 
-                                       title="Editar">
-                                        <i class="fas fa-edit"></i> Editar
-                                    </a>
-                                    <a href="@Url.Action("Delete", new { item.CodCia, item.CompaniaVenta3, item.AlmacenVenta, item.TipoMovimiento, item.TipoDocumento, item.NroDocumento, item.CodItem2 })" 
-                                       class="btn btn-sm btn-outline-danger" 
-                                       title="Eliminar">
-                                        <i class="fas fa-trash"></i> Eliminar
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Paginación -->
-    @if (Model.TotalPages > 1)
-    {
-        <nav class="mt-5 mb-5" aria-label="Paginación">
-            <ul class="pagination justify-content-center shadow-sm rounded-3 p-3 bg-light">
-                @if (Model.HasPreviousPage)
-                {
-                    <li class="page-item">
-                        <a class="page-link" href="@Url.Action("Index", new { pageNumber = 1, searchTerm = ViewData["SearchTerm"], filterTipo = ViewData["FilterTipo"] })">
-                            <i class="fas fa-step-backward"></i> Primera
-                        </a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link" href="@Url.Action("Index", new { pageNumber = Model.CurrentPage - 1, searchTerm = ViewData["SearchTerm"], filterTipo = ViewData["FilterTipo"] })">
-                            <i class="fas fa-chevron-left"></i> Anterior
-                        </a>
-                    </li>
-                }
-
-                @for (int i = Math.Max(1, Model.CurrentPage - 2); i <= Math.Min(Model.TotalPages, Model.CurrentPage + 2); i++)
-                {
-                    @if (i == Model.CurrentPage)
-                    {
-                        <li class="page-item active">
-                            <span class="page-link">@i</span>
-                        </li>
-                    }
-                    else
-                    {
-                        <li class="page-item">
-                            <a class="page-link" href="@Url.Action("Index", new { pageNumber = i, searchTerm = ViewData["SearchTerm"], filterTipo = ViewData["FilterTipo"] })">@i</a>
-                        </li>
-                    }
-                }
-
-                @if (Model.HasNextPage)
-                {
-                    <li class="page-item">
-                        <a class="page-link" href="@Url.Action("Index", new { pageNumber = Model.CurrentPage + 1, searchTerm = ViewData["SearchTerm"], filterTipo = ViewData["FilterTipo"] })">
-                            Siguiente <i class="fas fa-chevron-right"></i>
-                        </a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link" href="@Url.Action("Index", new { pageNumber = Model.TotalPages, searchTerm = ViewData["SearchTerm"], filterTipo = ViewData["FilterTipo"] })">
-                            Última <i class="fas fa-step-forward"></i>
-                        </a>
-                    </li>
-                }
-            </ul>
-        </nav>
-        <p class="text-center text-muted">
-            Página <strong>@Model.CurrentPage</strong> de <strong>@Model.TotalPages</strong> 
-            | Total: <strong>@Model.TotalItems</strong> movimientos
-        </p>
-    }
-}
-else
-{
-    <div class="alert alert-info shadow-sm border-0" role="alert">
-        <div class="d-flex align-items-center">
-            <i class="fas fa-info-circle me-3" style="font-size: 1.5rem;"></i>
-            <div>
-                <h5 class="alert-heading mb-1">No hay movimientos registrados</h5>
-                <p class="mb-0">La base de datos está vacía. Comienza creando tu primer movimiento haciendo clic en el botón "Crear Movimiento".</p>
-            </div>
-        </div>
-    </div>
-}
+<!-- Contenedor de resultados (se actualiza vía AJAX) -->
+<div id="search-results">
+    @await Html.PartialAsync("_MovInventarioTable", Model)
+</div>
 
 <style>
     /* ===== Estilos CRUD Cards ===== */
@@ -477,4 +327,77 @@ else
     .bg-light {
         background-color: #f8f9fa !important;
     }
+
+    /* ===== Indicador de carga ===== */
+    #search-loading {
+        display: none;
+        text-align: center;
+        padding: 1rem;
+    }
+
+    #search-loading.active {
+        display: block;
+    }
 </style>
+
+@section Scripts {
+<script>
+$(function () {
+    var searchInput = $('input[name="searchTerm"]');
+    var filterSelect = $('select[name="filterTipo"]');
+    var resultsContainer = $('#search-results');
+    var searchForm = searchInput.closest('form');
+    var debounceTimer;
+
+    function liveSearch(pageNumber) {
+        var searchTerm = searchInput.val();
+        var filterTipo = filterSelect.val();
+        var page = pageNumber || 1;
+
+        resultsContainer.css('opacity', '0.5');
+
+        $.get('@Url.Action("SearchPartial", "MovInventario")', {
+            searchTerm: searchTerm,
+            filterTipo: filterTipo,
+            pageNumber: page
+        }).done(function (html) {
+            resultsContainer.html(html);
+            resultsContainer.css('opacity', '1');
+            bindPaginationLinks();
+        }).fail(function () {
+            resultsContainer.css('opacity', '1');
+        });
+    }
+
+    function bindPaginationLinks() {
+        resultsContainer.off('click', '.page-link-ajax');
+        resultsContainer.on('click', '.page-link-ajax', function (e) {
+            e.preventDefault();
+            var page = $(this).data('page');
+            liveSearch(page);
+        });
+    }
+
+    // Búsqueda mientras se escribe (debounce 300ms)
+    searchInput.on('input', function () {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function () {
+            liveSearch(1);
+        }, 300);
+    });
+
+    // Filtro por tipo de movimiento
+    filterSelect.on('change', function () {
+        liveSearch(1);
+    });
+
+    // Interceptar submit del formulario
+    searchForm.on('submit', function (e) {
+        e.preventDefault();
+        liveSearch(1);
+    });
+
+    bindPaginationLinks();
+});
+</script>
+}

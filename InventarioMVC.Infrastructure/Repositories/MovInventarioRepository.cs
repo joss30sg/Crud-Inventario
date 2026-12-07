@@ -102,6 +102,10 @@ namespace InventarioMVC.Infrastructure.Repositories
                     "Obteniendo movimientos con paginación - Página: {Page}, Tamaño: {Size}, Búsqueda: {Search}, Tipo: {Tipo}",
                     pageNumber, pageSize, searchTerm, filterTipo);
 
+                // Normalizar strings vacíos a null para que el SP los interprete correctamente
+                if (string.IsNullOrWhiteSpace(searchTerm)) searchTerm = null;
+                if (string.IsNullOrWhiteSpace(filterTipo)) filterTipo = null;
+
                 // Convertir pageNumber a 1 si es menor
                 if (pageNumber < 1) pageNumber = 1;
                 
@@ -109,22 +113,31 @@ namespace InventarioMVC.Infrastructure.Repositories
                 if (pageSize < 1) pageSize = 10;
                 if (pageSize > 1000) pageSize = 1000;
 
-                // Primero, obtener el total sin paginación
+                // Obtener datos del SP (filtro tipo se pasa al SP, búsqueda se hace en memoria para cubrir múltiples columnas)
                 var allItems = await _context.MovInventario
                     .FromSqlInterpolated($@"
                         EXEC dbo.sp_ConsultarMov_Inventario 
                             @FechaInicio = NULL,
                             @FechaFin = NULL,
                             @TipoMovimiento = {filterTipo},
-                            @NroDocumento = {searchTerm},
+                            @NroDocumento = NULL,
                             @PageNumber = 1,
                             @PageSize = 1000
                     ")
                     .ToListAsync();
 
+                // Filtrar en memoria por searchTerm (busca en documento Y producto)
+                if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    allItems = allItems.Where(x =>
+                        (x.NroDocumento != null && x.NroDocumento.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) ||
+                        (x.CodItem2 != null && x.CodItem2.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+                    ).ToList();
+                }
+
                 int totalItems = allItems.Count;
 
-                // Aplicar paginación en memoria si es necesario
+                // Aplicar paginación en memoria
                 var items = allItems
                     .Skip((pageNumber - 1) * pageSize)
                     .Take(pageSize)

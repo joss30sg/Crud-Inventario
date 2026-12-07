@@ -65,7 +65,11 @@ namespace InventarioMVC.Infrastructure.Repositories
             var query = Ordenados();
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                query = query.Where(m => m.NroDocumento.Contains(searchTerm));
+                // Igual que MovInventarioRepository: busca en número de documento y código de producto, sin distinguir mayúsculas
+                var termino = searchTerm.Trim().ToLower();
+                query = query.Where(m =>
+                    m.NroDocumento.ToLower().Contains(termino) ||
+                    m.CodItem2.ToLower().Contains(termino));
             }
             if (!string.IsNullOrWhiteSpace(filterTipo))
             {

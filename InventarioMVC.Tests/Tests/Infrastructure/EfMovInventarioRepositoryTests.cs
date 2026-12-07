@@ -75,6 +75,15 @@ namespace InventarioMVC.Tests.Infrastructure
         }
 
         [Fact]
+        public async Task ObtenerConPaginacion_BuscaTambienPorCodigoDeProductoSinDistinguirMayusculas()
+        {
+            var (items, total) = await _unitOfWork.MovInventarioRepository.ObtenerConPaginacionAsync(1, 50, searchTerm: "laptop");
+
+            total.Should().Be(3);
+            items.Should().OnlyContain(m => m.CodItem2 == "LAPTOP-HP-14");
+        }
+
+        [Fact]
         public async Task Crear_Actualizar_Eliminar_FuncionanDeExtremoAExtremo()
         {
             var repo = _unitOfWork.MovInventarioRepository;

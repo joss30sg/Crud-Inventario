@@ -72,6 +72,29 @@ namespace InventarioMVC.Presentation.Controllers
             }
         }
 
+        /// <summary>GET: MovInventario/SearchPartial (AJAX)</summary>
+        [HttpGet]
+        public async Task<IActionResult> SearchPartial(int? pageNumber, string? searchTerm, string? filterTipo)
+        {
+            try
+            {
+                const int pageSize = ApplicationConstants.Pagina.TamañoPorDefecto;
+                var page = pageNumber ?? 1;
+
+                var resultado = await _service.ObtenerTodosAsync(page, pageSize, searchTerm, filterTipo);
+
+                ViewData["SearchTerm"] = searchTerm;
+                ViewData["FilterTipo"] = filterTipo;
+
+                return PartialView("_MovInventarioTable", resultado);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error en SearchPartial");
+                return PartialView("_MovInventarioTable", new PaginatedDTO<MostrarMovInventarioDTO>());
+            }
+        }
+
         /// <summary>GET: MovInventario/Details</summary>
         public async Task<IActionResult> Details(
             string codCia, string companiaVenta3, string almacenVenta,
